@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Theme color for browser UI -->
+    <meta name="theme-color" content="#00d4ff">
+    <!-- iOS specific meta tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Favicon for browser tabs -->
+    <link rel="icon" href="icons/icon-192x192.png" type="image/png">
+    <title>PSNA Attendance System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <div class="header">
+                <div class="logo-container">
+                    <i class="fas fa-graduation-cap logo-icon"></i>
+                </div>
+                <h1 class="college-name">PSNA College of Engineering and Technology</h1>
+                <h2 class="department">IT Department</h2>
+            </div>
+            
+            <div class="menu-container">
+                <div class="menu-item" onclick="showPage('mark-attendance')">
+                    <i class="fas fa-camera"></i>
+                    <span>Mark Attendance</span>
+                </div>
+                <div class="menu-item" onclick="showPage('student-registration')">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Student Registration</span>
+                </div>
+                <div class="menu-item" onclick="showPage('attendance-report')">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Attendance Report</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Registration Page -->
+        <div id="student-registration" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="goBack('home-page')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Student Registration</h2>
+                <button class="refresh-btn" onclick="refreshPage('student-registration')">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            
+            <form id="registration-form" class="form-container">
+                <div class="input-group">
+                    <input type="text" id="student-name" placeholder="Student Name" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="roll-number" placeholder="Roll Number" required>
+                </div>
+                <div class="input-group">
+                    <select id="section" required>
+                        <option value="">Select Section</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <select id="year" required>
+                        <option value="">Select Year</option>
+                        <option value="1">First Year</option>
+                        <option value="2">Second Year</option>
+                        <option value="3">Third Year</option>
+                        <option value="4">Fourth Year</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="phone-number" placeholder="Phone Number" required>
+                </div>
+                
+                <div class="photo-section">
+                    <h3>Capture 5 Photos</h3>
+                    <div class="camera-container">
+                        <video id="video" autoplay></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                    </div>
+                    <div class="camera-controls">
+                        <button type="button" id="start-camera" class="btn-primary">Start Camera</button>
+                        <button type="button" id="capture-photo" class="btn-secondary" disabled>Capture Photo</button>
+                        <button type="button" id="stop-camera" class="btn-danger" disabled>Stop Camera</button>
+                    </div>
+                    <div class="photo-counter">
+                        <span id="photo-count">0/5 Photos Captured</span>
+                    </div>
+                    <div id="captured-photos" class="photo-grid"></div>
+                </div>
+                
+                <button type="submit" class="btn-submit">Register Student</button>
+            </form>
+        </div>
+
+        <!-- Mark Attendance Page -->
+        <div id="mark-attendance" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="goBack('home-page')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Mark Attendance</h2>
+                <button class="refresh-btn" onclick="refreshPage('mark-attendance')">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            
+            <div class="attendance-form">
+                <div class="input-group">
+                    <select id="attendance-year" required>
+                        <option value="">Select Year</option>
+                        <option value="1">First Year</option>
+                        <option value="2">Second Year</option>
+                        <option value="3">Third Year</option>
+                        <option value="4">Fourth Year</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <select id="attendance-section" required>
+                        <option value="">Select Section</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+                
+                <div class="photo-options">
+                    <button type="button" id="take-class-photo" class="btn-primary">
+                        <i class="fas fa-camera"></i> Take Class Photo
+                    </button>
+                    <button type="button" id="upload-class-photo" class="btn-secondary">
+                        <i class="fas fa-upload"></i> Upload Photo
+                    </button>
+                    <button type="button" id="add-more-photos" class="btn-secondary">
+                        <i class="fas fa-images"></i> Add More Photos
+                    </button>
+                    <input type="file" id="file-input" accept="image/*" style="display: none;">
+                    <input type="file" id="multiple-file-input" accept="image/*" multiple style="display: none;">
+                </div>
+                
+                <div id="multiple-photos-section" class="multiple-photos-container" style="display: none;">
+                    <div class="photos-header">
+                        <h3>Selected Photos (<span id="photo-count-display">0</span>/10)</h3>
+                        <button type="button" id="clear-photos" class="btn-danger btn-small">Clear All</button>
+                    </div>
+                    <div id="selected-photos-grid" class="selected-photos-grid"></div>
+                    <button type="button" id="process-multiple-photos" class="btn-submit" style="display: none;">
+                        <i class="fas fa-brain"></i> Process All Photos
+                    </button>
+                </div>
+                
+                <div class="camera-container" id="attendance-camera" style="display: none;">
+                    <video id="attendance-video" autoplay></video>
+                    <canvas id="attendance-canvas" style="display: none;"></canvas>
+                    <button type="button" id="capture-class-photo" class="btn-capture">Capture</button>
+                </div>
+                
+                <div id="attendance-results" class="results-container" style="display: none;">
+                    <div class="stats-container">
+                        <div class="stat-item">
+                            <span class="stat-number" id="total-students">0</span>
+                            <span class="stat-label">Total Students</span>
+                        </div>
+                        <div class="stat-item present">
+                            <span class="stat-number" id="present-count">0</span>
+                            <span class="stat-label">Present</span>
+                        </div>
+                        <div class="stat-item absent">
+                            <span class="stat-number" id="absent-count">0</span>
+                            <span class="stat-label">Absent</span>
+                        </div>
+                    </div>
+                    
+                    <div class="student-lists">
+                        <div class="present-students">
+                            <h3>Present Students</h3>
+                            <ul id="present-list"></ul>
+                        </div>
+                        <div class="absent-students">
+                            <h3>Absent Students</h3>
+                            <ul id="absent-list"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Report Page -->
+        <div id="attendance-report" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="goBack('home-page')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Attendance Report</h2>
+                <button class="refresh-btn" onclick="refreshPage('attendance-report')">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            
+            <div class="report-form">
+                <div class="input-group">
+                    <label for="report-date">Select Date</label>
+                    <input type="date" id="report-date" required>
+                </div>
+                <div class="input-group">
+                    <select id="report-year" required>
+                        <option value="">Select Year</option>
+                        <option value="1">First Year</option>
+                        <option value="2">Second Year</option>
+                        <option value="3">Third Year</option>
+                        <option value="4">Fourth Year</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <select id="report-section" required>
+                        <option value="">Select Section</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+                
+                <div class="report-buttons">
+                    <button type="button" id="generate-report" class="btn-secondary">Generate Report</button>
+                    <button type="button" id="view-all-students" class="btn-secondary">View All Students</button>
+                </div>
+                
+                <div id="report-results" class="report-container" style="display: none;">
+                    <div class="report-header">
+                        <h3>Attendance Report</h3>
+                        <div class="report-info">
+                            <span id="report-date-display"></span>
+                            <span id="report-class-info"></span>
+                        </div>
+                    </div>
+                    <div id="report-content"></div>
+                </div>
+                
+                <div id="all-students-results" class="report-container" style="display: none;">
+                    <div class="report-header">
+                        <h3>All Registered Students</h3>
+                        <div class="report-info">
+                            <span id="students-class-info"></span>
+                        </div>
+                    </div>
+                    <div id="students-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <div class="loading-text">
+                <span id="loading-message">Loading...</span>
+                <div class="loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div id="notification" class="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <span class="notification-message"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        async function runMigration() {
+            const confirmed = await showConfirm(
+                'This will update all old face encodings in the database to the new format. This is a one-time operation to fix recognition issues. It may take a few minutes depending on the number of students. Do you want to proceed?',
+                'Yes, Start Migration'
+            );
+
+            if (!confirmed) return;
+
+            showLoading('Migrating database encodings... Please wait.');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/migrate-encodings`, { method: 'POST' });
+                const result = await response.json();
+                hideLoading();
+                if (result.success) {
+                    showNotification(result.message, 'success', 10000);
+                } else {
+                    showNotification('Migration failed: ' + result.error, 'error', 10000);
+                }
+            } catch (error) {
+                hideLoading();
+                showNotification('Network error during migration: ' + error.message, 'error', 10000);
+            }
+        }
+
+        // Register the Service Worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered successfully:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
